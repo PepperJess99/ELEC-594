@@ -1,0 +1,441 @@
+
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                           
+
+\overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+%In case you encounter the following error:
+%Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
+%Error 1000 An error occurred while parsing a contents stream. Unable to analyze the PDF file.
+%This is a known problem with pdfLaTeX conversion filter. The file cannot be opened with acrobat reader
+%Please use one of the alternatives below to circumvent this error by uncommenting one or the other
+%\pdfobjcompresslevel=0
+%\pdfminorversion=4
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+\usepackage{graphics} % for pdf, bitmapped graphics files
+\usepackage{epsfig} % for postscript graphics files
+\usepackage{mathptmx} % assumes new font selection scheme installed
+\usepackage{times} % assumes new font selection scheme installed
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{url}
+\usepackage{cite}
+
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+
+\title{\LARGE \bf
+Multimodal Assessment of Well-Being in Alzheimer’s Disease Caregivers
+}
+
+
+\author{%
+Junen Xiao$^{1}$, Akane Sano$^{1}$%
+\thanks{$^{1}$Department of Electrical and Computer Engineering, Rice University, Houston, TX 77005, USA.}%
+}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+Family caregivers of people with Alzheimer's disease and related dementias
+often experience high stress, burden, and loneliness, yet these states are
+usually measured with infrequent questionnaires that miss day-to-day change.
+We examined whether brief phone surveys and wearable data can support
+everyday assessment of caregiver well-being. We pooled two caregiver
+studies (Project ACT and Project CARE; 101 caregivers, 207 one-week
+sessions) and predicted high versus low risk on the Perceived Stress
+Scale, Zarit Burden Interview, and UCLA Loneliness Scale using baseline
+context surveys, ecological momentary assessment (EMA), and Fitbit data.
+Models were evaluated with repeated participant-grouped
+cross-validation. Context and EMA each predicted all three outcomes well
+(AUC 0.73--0.89), whereas Fitbit stayed near chance (AUC 0.50--0.57).
+Adding EMA to context improved prediction of stress and burden, while
+adding Fitbit gave no gain. These findings suggest that brief daily
+self-reports add information beyond baseline surveys, whereas passive
+wearable data add little.
+\end{abstract}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{INTRODUCTION}
+
+Caring for a person with Alzheimer's disease and related dementias
+(AD/ADRD) is a major source of chronic psychological strain. In the
+United States, nearly 13 million family members and friends provide
+unpaid dementia care, and 59\% report high or very high emotional
+stress~\cite{alz2026}. This strain has several related but distinct
+dimensions: perceived stress reflects the appraisal of caregiving
+demands relative to coping resources~\cite{cohen1983,lazarus1984},
+caregiver burden captures the accumulated weight of caregiving
+responsibilities~\cite{gratao2019,liu2020}, and loneliness reflects a
+perceived lack of social connection~\cite{russell1996,hajek2021}. These
+states are linked to inflammation and poorer physical
+health~\cite{roth2019,whittaker2019}, making early identification of
+caregivers at elevated risk important for timely support.
+
+Caregiver well-being is usually measured with validated questionnaires
+such as the Perceived Stress Scale (PSS)~\cite{cohen1983}, the Zarit
+Burden Interview (ZBI)~\cite{gratao2019}, and the UCLA Loneliness Scale
+(UCLA-LS)~\cite{russell1996}. Because frequent administration is burdensome, these instruments are usually collected at sparse intervals~\cite{wise2025} and miss the
+day-to-day fluctuations that may signal emerging risk. Digital tools offer two
+complementary alternatives. Ecological momentary assessment (EMA)
+collects brief, repeated self-reports of mood, behavior, and sleep in
+daily life, which reduces recall bias~\cite{shiffman2008}. Wearable devices
+passively record heart rate, physical activity, and sleep with little
+effort from the user~\cite{shen2025,hickey2021}. Several studies have applied these tools to psychological outcomes. For example, wearable data have been used to detect daily-life stress~\cite{smets2018} and caregiver burden~\cite{park2025,chimehi2026}.
+Multimodal approaches have also been explored, such as combining EMA
+with Fitbit and smartphone data to track symptom severity in multiple
+sclerosis~\cite{xia2025}.
+
+However, most prior studies target a single outcome or a single data
+source, and few ask how much daily data add beyond what is already known
+when a caregiver enrolls. Baseline information, such as demographics and health history, is easy and inexpensive to collect once at enrollment. In contrast, EMA and
+wearables require continuous data collection, which increases the burden
+on participants and the effort needed to process the data. Combining more data sources does not guarantee better prediction, especially in small cohorts where additional features can add noise. Whether daily self-reports or passive sensing are worth the added burden and cost depends on how much they improve prediction beyond baseline
+information. Few studies have directly evaluated this added value in
+AD/ADRD caregivers.
+
+In this study, we pooled two caregiver cohorts, Project ACT and Project
+CARE, comprising 101 caregivers and 207 one-week monitoring sessions with
+baseline context surveys, EMA, and Fitbit data. We examined how well each
+data source alone distinguishes high- from low-risk caregivers on the
+PSS, ZBI, and UCLA-LS (RQ1), and how much EMA and Fitbit data improve
+prediction beyond baseline context (RQ2). Our main contributions are as
+follows:
+\begin{itemize}
+  \item We integrated two caregiver studies into a single session-level
+  dataset and extracted features from baseline context, EMA, and Fitbit
+  data.
+  \item We systematically compared single-source and multi-source models
+  using five traditional machine learning classifiers under
+  participant-grouped cross-validation.
+  \item We quantified the added value of EMA and Fitbit beyond baseline
+context and examined possible reasons for their different contributions.
+\end{itemize}
+
+\section{METHODS}
+
+\begin{table}[t]
+\centering
+\caption{Characteristics of the analyzed caregivers.}
+\label{tab:cohort}
+\begin{tabular}{lccc}
+\hline
+\textbf{Characteristic} & \textbf{ACT} & \textbf{CARE} & \textbf{Total} \\
+\hline
+Caregivers & 27 & 74 & 101 \\
+Sessions & 27 & 180 & 207 \\
+Female, n (\%) & 24 (89\%) & 64 (86\%) & 88 (87\%) \\
+Age, mean $\pm$ SD & 67.6 $\pm$ 6.2 & 63.2 $\pm$ 11.5 & 64.4 $\pm$ 10.5 \\
+White, n (\%) & 23 (85\%) & 65 (88\%) & 88 (87\%) \\
+Spouse/partner, n (\%) & 27 (100\%) & 50 (68\%) & 77 (76\%) \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.88\textwidth]{pipeline.png}
+  \caption{Modeling pipeline. Sessions are split into folds by caregiver. Models use
+single data sources or early-fusion feature sets (M0--M3).}
+  \label{fig:pipeline}
+\end{figure*}
+\subsection{Study Cohorts}
+
+We used data from two studies of family caregivers of people with
+AD/ADRD. Project ACT enrolled 43 spousal caregivers, each of whom
+completed one 7-day monitoring session. Project CARE enrolled 100
+family caregivers, each of whom completed up to three 7-day sessions
+spaced several weeks apart. After data screening
+(Section~\ref{sec:screening}), the analytic sample comprised 101 caregivers (ACT: 27; CARE: 74) and 207 sessions (ACT: 27; CARE: 180). Both studies were approved by the Rice University
+Institutional Review Board.
+
+Table~\ref{tab:cohort} summarizes participant characteristics. Most
+caregivers were women (87\%) with a mean age of 64.4 years; all ACT participants were spousal
+caregivers, whereas about one third of CARE participants cared for a
+parent or other relative. Table~\ref{tab:labels} shows the label distribution at each caregiver's
+first session, with caregivers classified as high or low risk using
+established cut-offs. The proportion of high-risk caregivers did not differ between
+cohorts on any scale (all $p > 0.6$), so we pooled the two cohorts
+for all analyses.
+
+\begin{table}[t]
+\centering
+\caption{Label distribution ($n=101$).}
+\label{tab:labels}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Scale} & \textbf{Rule} & \textbf{Low (n,\%)} & \textbf{High (n,\%)} & \textbf{$p$} \\
+\hline
+PSS~\cite{cohen1983} & $\geq 14 \rightarrow 1$ & 33 (33\%) & 68 (67\%) & 0.81 \\
+ZBI~\cite{gratao2019} & $\geq 21 \rightarrow 1$ & 29 (29\%) & 72 (71\%) & 1.00 \\
+UCLA-LS~\cite{russell1996} & $\geq 35 \rightarrow 1$ & 27 (27\%) & 74 (73\%) & 0.62 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\subsection{Data Collection and Screening}
+\label{sec:screening}
+Both studies collected three data sources. At enrollment, caregivers
+completed a demographic questionnaire and baseline surveys on their
+health and psychosocial background, which we refer to as
+\emph{context}. During each 7-day session, caregivers answered EMA
+surveys on a smartphone, including several random prompts per day on
+activities, social interactions, and mood, and a morning survey on the
+previous night's sleep. Throughout the same week, caregivers wore a
+Fitbit that recorded minute-level heart rate and step counts, as well
+as sleep stages during detected sleep periods. At the end of each
+session, caregivers completed the PSS, ZBI, and UCLA-LS, which served
+as the labels for that session.
+
+To ensure that EMA and Fitbit data described the same period, we
+aligned the two sources by participant and date and retained only days
+with both. A day was considered valid if the Fitbit recorded at least
+16 hours (960 minutes) of heart-rate data, and a session was retained
+if it contained at least 4 valid days. This yielded 207 sessions (ACT: 27; CARE: 180) from 101 caregivers,
+with a median of 6--7 valid days per session. Each session was
+treated as one sample.
+
+\subsection{Feature Extraction}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{summary_7models_auc_sd.png}
+  \caption{AUC (mean $\pm$ SD over 20 repetitions) of models trained on
+  each data source alone. The dashed line marks chance level.}
+  \label{fig:single}
+\end{figure*}
+
+We computed session-level features from each data source.
+
+\textbf{Context (12 features).} Context was collected at enrollment and shared across all sessions of the same caregiver. These features included eight demographic and socioeconomic variables such as age, sex,
+education, subjective social status~\cite{adler2000}, and financial buffer. We also
+included total scores from four baseline surveys: anticipatory grief
+(AGS)~\cite{theut1991}, comorbidity (CCI)~\cite{charlson1987},
+depressive symptoms (CES-D)~\cite{radloff1977}, and childhood trauma
+(CTQ)~\cite{bernstein1994}.
+
+\textbf{EMA (17 features).} We summarized EMA responses for each
+session into three groups. Activity and social interaction features
+(7) described how often caregivers reported activities or situations
+such as being at home, providing care, or being alone. Mood features
+(5) included average positive and negative affect~\cite{watson1988}
+and loneliness. Sleep features (5) captured aspects of self-reported
+sleep, such as quality and duration. We calculated activity, social
+interaction, and mood features when at least five random prompts
+were available, and sleep features when at least three morning
+surveys were available. Otherwise, these features were treated
+as missing.
+
+\textbf{Fitbit (62 features).} From minute-level data, we computed 27
+heart-rate features (e.g., summary statistics by time of day), 18
+activity features (e.g., step counts by time of day and rest--activity
+measures such as M10 and L5~\cite{goncalves2014}), and 17 sleep
+features (e.g., sleep timing, duration, efficiency, awakenings, and
+the Sleep Regularity Index~\cite{fischer2021}). Each feature was
+averaged over valid days, and day-to-day variability was included for
+selected features. Before modeling, we removed highly redundant
+features without using outcome labels.
+
+\subsection{Models and Evaluation}
+
+We framed each outcome as a binary classification task and compared
+five traditional machine learning classifiers: logistic regression with
+L2 and L1 regularization, random forest~\cite{breiman2001},
+XGBoost~\cite{chen2016}, and explainable boosting machine
+(EBM)~\cite{nori2019}. To address RQ1, we trained models on each data
+source alone. To address RQ2, we concatenated
+feature sets into four nested models: context only, context + EMA,
+context + Fitbit, and context + EMA + Fitbit. We also compared EMA alone with EMA + Fitbit to test whether Fitbit
+adds value when context is unavailable.
+
+Models were evaluated with stratified five-fold cross-validation grouped
+by caregiver, so that all sessions from the same caregiver fell in the
+same fold, repeated 20 times with different random splits
+(Fig.~\ref{fig:pipeline}). To prevent information leakage, all
+preprocessing was fitted on the training folds only: missing values
+were imputed with the median, features were standardized, and the top
+$k$ EMA and Fitbit features ($k \in \{5, 10, 15, \text{all}\}$) were
+selected with an ANOVA F-test. All context features were retained. We
+report the area under the ROC curve (AUC) as the primary metric. 
+
+To assess the added value of EMA or Fitbit, we computed the paired
+difference in AUC ($\Delta$AUC) between nested models on the same
+splits. We considered a change consistent when its 2.5th--97.5th
+percentile range across the 20 repetitions excluded zero. To identify which features contributed most to model predictions, we computed SHAP values~\cite{lundberg2017}, which quantify how much each feature increases or decreases the prediction. We then ranked features
+by their mean absolute SHAP value.
+
+
+\section{RESULTS}
+
+\subsection{Single-Source Performance (RQ1)}
+Fig.~\ref{fig:single} shows the performance of each data source alone.
+Context and EMA predicted all three outcomes well, with AUCs of
+0.73--0.89, whereas Fitbit performed close to chance (AUC 0.50--0.57). One possible reason is that context, EMA, and the outcome scales are
+all self-reported and therefore reflect how caregivers perceive their
+own state, whereas Fitbit passively measures physiology and behavior,
+which may relate only weakly to these perceptions. 
+
+Performance also varied by outcome. For stress, EMA performed as well
+as context (AUC 0.82--0.83 vs.\ 0.80--0.83), consistent with stress
+reflecting day-to-day experiences captured by EMA. For burden, context
+achieved the highest AUCs of any setting (0.85--0.89), well above EMA
+(0.75--0.81), likely because burden accumulates over time and is
+closely related to baseline measures such as depressive symptoms and
+anticipatory grief. Loneliness was the hardest outcome to predict, with
+AUCs of 0.76--0.78 for context and 0.73--0.76 for EMA. Results were
+broadly consistent across the five classifiers.
+
+\subsection{Added Value Beyond Context (RQ2)}
+
+Fig.~\ref{fig:forest} shows the change in AUC when EMA, Fitbit, or both
+were added to context. Adding EMA improved prediction of
+stress for all five classifiers ($\Delta$AUC $\approx$ +0.02 to +0.05),
+and the gain was consistent across repetitions. For burden, adding EMA
+improved the three tree-based models ($\Delta$AUC $\approx$ +0.02 to
++0.05), whereas the gains for logistic regression were smaller and
+inconsistent. For loneliness, the effect of adding EMA was mixed,
+ranging from a small decrease to a small increase depending on the
+classifier.
+
+In contrast, adding Fitbit to context did not improve prediction for any
+outcome. Most changes were close to zero and inconsistent across
+repetitions, and for stress, adding Fitbit reduced the AUC of both
+logistic regression models. Adding Fitbit on top of context and EMA
+likewise produced no gain. To test whether this result depended on the
+presence of context, we repeated the analysis using EMA and Fitbit
+only. Adding Fitbit to EMA still did not improve prediction of stress or
+burden ($\Delta$AUC $\leq$ 0 for nearly all settings).
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{fusion_increment_forest.png}
+  \caption{Change in AUC ($\Delta$AUC) after adding EMA, Fitbit, or both to
+baseline information. Points show the mean across 20 repetitions,
+and bars span the 2.5th to 97.5th percentiles. Filled markers
+indicate changes that were consistent across repetitions.}
+  \label{fig:forest}
+\end{figure*}
+
+\subsection{Features Underlying the Added Value of EMA}
+
+To understand why EMA improved prediction, we examined SHAP values for
+the random forest trained on context + EMA for stress
+(Fig.~\ref{fig:shap}). The two most important features overall were
+depressive symptoms (CES-D) and anticipatory grief (AGS) from context,
+but six of the ten most important features came from EMA. These EMA
+features mainly reflected negative mood, including negative affect,
+loneliness, and depressed mood, and self-reported sleep, including
+sleep quality, its variability, and difficulty staying asleep.
+
+Because sleep features ranked highly in the SHAP analysis, we examined
+whether Fitbit-measured (objective) sleep captured the same information
+as self-reported (subjective) sleep. We computed Spearman correlations
+between each sleep feature and the three outcome scores, as well as
+between corresponding subjective and objective sleep features.
+Subjective sleep was associated with all three outcomes
+($|\rho| = 0.24$--$0.36$), whereas objective sleep showed little
+association ($|\rho| \leq 0.18$), and the two agreed only weakly with
+each other ($\rho \approx 0.3$).
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{shap.png}
+  \caption{Top 10 features by mean absolute SHAP value for the random
+  forest trained on context + EMA to predict stress.}
+  \label{fig:shap}
+\end{figure}
+
+
+\section{DISCUSSION}
+
+We examined whether EMA and Fitbit data improve prediction of stress,
+burden, and loneliness beyond baseline information in AD/ADRD
+caregivers. Baseline information and EMA each predicted all three
+outcomes well, while Fitbit performed near chance. Adding EMA improved
+stress prediction and, for tree-based models, burden prediction.
+Fitbit provided no measurable gain. These findings suggest that daily
+self-reports capture information beyond baseline surveys, while the
+wearable features used here offer limited additional value.
+
+Several factors may explain why EMA added predictive value while
+Fitbit did not. Stress, burden, and loneliness reflect subjective
+experiences that may be better captured by daily self-reports.
+SHAP analysis suggested that EMA's contribution came mainly from
+negative mood and sleep reports, which may reflect current
+experiences not captured by baseline information. The sleep analysis
+supports this interpretation: self-reported sleep was associated
+with all three outcomes, whereas Fitbit-measured sleep was not. Fitbit's limited contribution
+may also reflect how we represented the data. Weekly summaries
+may miss relevant short-term changes, while the relatively large
+number of Fitbit features (62) compared with the sample size
+(about 200 sessions) may make it harder to separate useful signals
+from noise.
+
+This study has several limitations. The sample was modest, and
+caregiver relationships differed between cohorts. Repeated sessions
+shared the same baseline information and were not independent,
+although participant-grouped cross-validation kept each caregiver
+entirely within the training or test set. Binarizing outcomes reduced
+detail and produced imbalanced classes. We also tested only early
+fusion and a limited range of feature counts. 
+
+Future work could represent Fitbit data with time-series foundation
+models or tabular foundation models, which may capture patterns that
+session-level summaries miss. Other fusion strategies, such as late
+fusion and intermediate fusion, should also be explored. In addition,
+the repeated sessions in Project CARE offer an opportunity to examine
+whether changes in daily data track changes in well-being within
+individuals. Overall, our findings suggest that brief daily
+self-reports may offer a practical, low-burden way to assess caregiver
+well-being between clinical assessments.
+
+
+\section*{ACKNOWLEDGMENTS}
+This work was supported by the National Institutes of Health (NIH) under Grant Nos. R01AG062690, K25AG070306, and R01DA059925, and by the National Science Foundation (NSF) under Grant Nos. 1840167 and 2047296. The research was conducted under the supervision of Professor Akane Sano.
+
+\section*{CREDIT AUTHOR STATEMENT}
+
+Junen Xiao: Conceptualization, Methodology, Software, Validation,
+Formal Analysis, Data Curation, Visualization, Writing -- Original
+Draft. Akane Sano: Conceptualization, Supervision, Project
+Administration, Resources, Funding Acquisition, Writing – Review \& Editing.
+\section*{CODE AVAILABILITY}
+The LaTeX source code of this report, including all files and figures required is available at:
+
+\href{https://github.com/PepperJess99/ELEC-594/tree/main/Fall%202026/Final%20Report}{GitHub repository}
+
+\addtolength{\textheight}{-12cm}   % This command serves to balance the column lengths
+                                  % on the last page of the document manually. It shortens
+                                  % the textheight of the last page by a suitable amount.
+                                  % This command does not take effect until the next page
+                                  % so it should come on the page before the last. Make
+                                  % sure that you do not shorten the textheight too much.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{ieeetr}
+
+\bibliography{reference}
+
+
+\end{document}
